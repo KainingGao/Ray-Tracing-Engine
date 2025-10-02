@@ -1,0 +1,3 @@
+aliasing (little jaggies) - Aliasing is a phonomenon that has to go with sampling
+
+It gets its name because it manifests as a low frequency masquaraiding as a high fequency.
