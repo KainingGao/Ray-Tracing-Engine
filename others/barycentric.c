@@ -102,8 +102,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 
-//produce image
-for (y = 0; y< Y; y)
+
 
 
 

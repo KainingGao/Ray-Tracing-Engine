@@ -3,9 +3,12 @@
 #include "vec3.h"
 
 #include <iostream>
+#include <fstream>
 
 color ray_color(const ray& r) {
-    return color(0,0,0);
+    vec3 unit_direction = unit_vector(r.direction());
+    auto a = 0.5*(unit_direction.y() + 1.0);
+    return (1.0-a)*color(1.0, 1.0, 1.0) + a*color(0.5, 0.7, 1.0);
 }
 
 int main() {
@@ -41,7 +44,15 @@ int main() {
 
     // Render
 
-    std::cout << "P3\n" << image_width << " " << image_height << "\n255\n";
+    // Open output file for the PPM image
+    std::ofstream out_file("output.ppm", std::ios::out | std::ios::trunc);
+    if (!out_file) {
+        std::cerr << "Could not open output.ppm for writing\n";
+        return 1;
+    }
+
+    // Write PPM header to the file
+    out_file << "P3\n" << image_width << " " << image_height << "\n255\n";
 
     for (int j = 0; j < image_height; j++) {
         std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
@@ -51,9 +62,11 @@ int main() {
             ray r(camera_center, ray_direction);
 
             color pixel_color = ray_color(r);
-            write_color(std::cout, pixel_color);
+            write_color(out_file, pixel_color);
         }
     }
 
     std::clog << "\rDone.                 \n";
+    out_file.close();
+    return 0;
 }
