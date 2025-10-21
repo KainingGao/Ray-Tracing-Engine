@@ -1,0 +1,14 @@
+Commits
+
+- Built starter renderer from RTIOW ch.2-4: vec3/ray/color utilities, camera setup, sky gradient output to PPM.
+
+- Added hittable infrastructure (hit_record with face normals), sphere primitive, and hittable_list.
+
+- Updated main to render a scene with a small sphere and ground sphere, shading surface normals with sky fallback.
+
+- Refactored camera into its own class (camera.h) and moved rendering into camera::render
+
+- Implemented stochastic anti-aliasing: jittered rays per pixel with configurable samples_per_pixel, averaged color output, and shared utility header (rtweekend.h).
+
+
+
