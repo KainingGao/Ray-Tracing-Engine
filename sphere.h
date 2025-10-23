@@ -3,11 +3,13 @@
 
 #include <cmath>
 #include "hittable.h"
+#include "material.h"
 
 class sphere : public hittable {
   public:
     sphere() {}
-    sphere(const point3& _center, double _radius) : center(_center), radius(_radius) {}
+    sphere(const point3& _center, double _radius, std::shared_ptr<material> _mat)
+        : center(_center), radius(_radius), mat_ptr(_mat) {}
 
     bool hit(const ray& r, double t_min, double t_max, hit_record& rec) const override {
         vec3 oc = r.origin() - center;
@@ -30,6 +32,7 @@ class sphere : public hittable {
         rec.p = r.at(rec.t);
         vec3 outward_normal = (rec.p - center) / radius;
         rec.set_face_normal(r, outward_normal);
+        rec.mat_ptr = mat_ptr;
 
         return true;
     }
@@ -37,6 +40,7 @@ class sphere : public hittable {
   private:
     point3 center;
     double radius;
+    std::shared_ptr<material> mat_ptr;
 };
 
 #endif

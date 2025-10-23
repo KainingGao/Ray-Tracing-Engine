@@ -10,5 +10,7 @@ Commits
 
 - Implemented stochastic anti-aliasing: jittered rays per pixel with configurable samples_per_pixel, averaged color output, and shared utility header (rtweekend.h).
 
+- Added diffuse materials (Lambertian scatter), recursive ray_color with depth control, gamma-corrected output, random vector helpers, and updated scene to use materials.
+
 
 

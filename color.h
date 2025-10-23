@@ -13,9 +13,9 @@ void write_color(std::ostream &out, const color& pixel_color, int samples_per_pi
     auto b = pixel_color.z();
 
     auto scale = 1.0 / samples_per_pixel;
-    r *= scale;
-    g *= scale;
-    b *= scale;
+    r = std::sqrt(scale * r);
+    g = std::sqrt(scale * g);
+    b = std::sqrt(scale * b);
 
     int rbyte = static_cast<int>(256 * clamp(r, 0.0, 0.999));
     int gbyte = static_cast<int>(256 * clamp(g, 0.0, 0.999));

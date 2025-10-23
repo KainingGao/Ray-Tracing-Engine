@@ -11,15 +11,22 @@
 #include <iostream>
 #include <limits>
 
-inline color ray_color(const ray& r, const hittable& world) {
+inline color ray_color(const ray& r, const hittable& world, int depth) {
+    if (depth <= 0) return color(0, 0, 0);
+
     hit_record rec;
     if (world.hit(r, 0.001, std::numeric_limits<double>::infinity(), rec)) {
-        return 0.5 * color(rec.normal.x() + 1, rec.normal.y() + 1, rec.normal.z() + 1);
+        ray scattered;
+        color attenuation;
+        if (rec.mat_ptr && rec.mat_ptr->scatter(r, rec, attenuation, scattered)) {
+            return attenuation * ray_color(scattered, world, depth - 1);
+        }
+        return color(0, 0, 0);
     }
 
     vec3 unit_direction = unit_vector(r.direction());
-    auto a = 0.5*(unit_direction.y() + 1.0);
-    return (1.0-a)*color(1.0, 1.0, 1.0) + a*color(0.5, 0.7, 1.0);
+    auto t = 0.5*(unit_direction.y() + 1.0);
+    return (1.0-t)*color(1.0, 1.0, 1.0) + t*color(0.5, 0.7, 1.0);
 }
 
 class camera {
@@ -27,6 +34,7 @@ class camera {
     double aspect_ratio = 16.0 / 9.0;
     int image_width = 400;
     int samples_per_pixel = 100;
+    int max_depth = 50;
 
     void render(const hittable& world, std::ostream& out) {
         initialize();
@@ -39,7 +47,7 @@ class camera {
                 color pixel_color(0, 0, 0);
                 for (int s = 0; s < samples_per_pixel; s++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, world);
+                    pixel_color += ray_color(r, world, max_depth);
                 }
                 write_color(out, pixel_color, samples_per_pixel);
             }
