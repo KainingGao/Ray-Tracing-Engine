@@ -12,5 +12,7 @@ Commits
 
 - Added diffuse materials (Lambertian scatter), recursive ray_color with depth control, gamma-corrected output, random vector helpers, and updated scene to use materials.
 
+- Added metal materials with reflective scatter and fuzz, reflect helper, and updated scene to showcase two metal spheres alongside diffuse ground/center.
+
 
 
