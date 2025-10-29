@@ -14,5 +14,7 @@ Commits
 
 - Added metal materials with reflective scatter and fuzz, reflect helper, and updated scene to showcase two metal spheres alongside diffuse ground/center.
 
+- Added dielectric (glass) material with refraction/reflection via Schlick, refract helper, and updated scene to feature a glass center sphere plus diffuse left and metal right.
+
 
 
