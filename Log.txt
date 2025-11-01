@@ -16,5 +16,7 @@ Commits
 
 - Added dielectric (glass) material with refraction/reflection via Schlick, refract helper, and updated scene to feature a glass center sphere plus diffuse left and metal right.
 
+- Implemented positionable camera with lookfrom/lookat/up, vertical FOV, and focus distance; added defocus blur via lens sampling and updated scene to match book values.
+
 
 
