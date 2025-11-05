@@ -18,5 +18,7 @@ Commits
 
 - Implemented positionable camera with lookfrom/lookat/up, vertical FOV, and focus distance; added defocus blur via lens sampling and updated scene to match book values.
 
+- Built RTIOW final random scene (diffuse/metal/glass mix), helper random_scene generator, and updated camera to final render settings (vfov 20°, lookfrom 13,2,3, aperture ~0.1, focus 10).
+
 
 
