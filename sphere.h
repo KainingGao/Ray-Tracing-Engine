@@ -37,6 +37,13 @@ class sphere : public hittable {
         return true;
     }
 
+    bool bounding_box(double time0, double time1, aabb& output_box) const override {
+        (void)time0; (void)time1;
+        output_box = aabb(center - vec3(radius, radius, radius),
+                          center + vec3(radius, radius, radius));
+        return true;
+    }
+
   private:
     point3 center;
     double radius;

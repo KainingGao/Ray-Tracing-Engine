@@ -5,6 +5,8 @@
 #include "sphere.h"
 #include "camera.h"
 #include "material.h"
+#include "moving_sphere.h"
+#include "bvh.h"
 #include "rtweekend.h"
 
 #include <iostream>
@@ -29,8 +31,9 @@ hittable_list random_scene() {
                 if (choose_mat < 0.8) {
                     // diffuse
                     auto albedo = color::random() * color::random();
+                    auto center2 = center + vec3(0, random_double(0, 0.5), 0);
                     sphere_material = std::make_shared<lambertian>(albedo);
-                    world.add(std::make_shared<sphere>(center, 0.2, sphere_material));
+                    world.add(std::make_shared<moving_sphere>(center, center2, 0.0, 1.0, 0.2, sphere_material));
                 } else if (choose_mat < 0.95) {
                     // metal
                     auto albedo = color::random(0.5, 1);
@@ -60,7 +63,8 @@ hittable_list random_scene() {
 
 int main() {
     // World
-    hittable_list world = random_scene();
+    hittable_list world_list = random_scene();
+    bvh_node world(world_list.objects_list(), 0, world_list.objects_list().size(), 0.0, 1.0);
 
     // Camera
     camera cam;
@@ -74,6 +78,8 @@ int main() {
     cam.vup = vec3(0,1,0);
     cam.focus_dist = 10.0;
     cam.defocus_angle = 2 * std::atan(0.1 / (2 * cam.focus_dist)) * 180 / pi; // aperture 0.1
+    cam.time0 = 0.0;
+    cam.time1 = 1.0;
 
     // Render
     std::ofstream out_file("output.ppm", std::ios::out | std::ios::trunc);

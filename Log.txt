@@ -20,5 +20,9 @@ Commits
 
 - Built RTIOW final random scene (diffuse/metal/glass mix), helper random_scene generator, and updated camera to final render settings (vfov 20°, lookfrom 13,2,3, aperture ~0.1, focus 10).
 
+- Added motion blur support: ray time values, camera shutter interval sampling, moving_sphere primitive, and randomized moving diffuse spheres in the final scene.
+
+- Added AABB support and BVH acceleration: bounding boxes for primitives/lists, BVH hierarchy, and render now uses a BVH-built world.
+
 
 

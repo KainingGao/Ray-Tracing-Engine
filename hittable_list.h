@@ -13,6 +13,7 @@ class hittable_list : public hittable {
 
     void clear() { objects.clear(); }
     void add(std::shared_ptr<hittable> object) { objects.push_back(object); }
+    const std::vector<std::shared_ptr<hittable>>& objects_list() const { return objects; }
 
     bool hit(const ray& r, double t_min, double t_max, hit_record& rec) const override {
         hit_record temp_rec;
@@ -28,6 +29,21 @@ class hittable_list : public hittable {
         }
 
         return hit_anything;
+    }
+
+    bool bounding_box(double time0, double time1, aabb& output_box) const override {
+        if (objects.empty()) return false;
+
+        aabb temp_box;
+        bool first_box = true;
+
+        for (const auto& object : objects) {
+            if (!object->bounding_box(time0, time1, temp_box)) return false;
+            output_box = first_box ? temp_box : aabb::surrounding_box(output_box, temp_box);
+            first_box = false;
+        }
+
+        return true;
     }
 
   private:

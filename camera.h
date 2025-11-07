@@ -41,6 +41,8 @@ class camera {
     vec3 vup        = vec3(0,1,0);
     double defocus_angle = 0.0; // aperture angle in degrees
     double focus_dist = 1.0;
+    double time0 = 0.0; // shutter open time
+    double time1 = 1.0; // shutter close time
 
     void render(const hittable& world, std::ostream& out) {
         initialize();
@@ -110,7 +112,8 @@ class camera {
 
         auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
         auto ray_direction = pixel_sample - ray_origin;
-        return ray(ray_origin, ray_direction);
+        auto ray_time = random_double(time0, time1);
+        return ray(ray_origin, ray_direction, ray_time);
     }
 
     vec3 sample_square() const {
