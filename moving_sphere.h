@@ -6,6 +6,7 @@
 
 #include "hittable.h"
 #include "material.h"
+#include "rtweekend.h"
 
 class moving_sphere : public hittable {
   public:
@@ -38,6 +39,7 @@ class moving_sphere : public hittable {
         rec.p = r.at(rec.t);
         vec3 outward_normal = (rec.p - center(r.time())) / radius;
         rec.set_face_normal(r, outward_normal);
+        get_sphere_uv(outward_normal, rec.u, rec.v);
         rec.mat_ptr = mat_ptr;
 
         return true;
@@ -57,6 +59,13 @@ class moving_sphere : public hittable {
     double time0, time1;
     double radius;
     std::shared_ptr<material> mat_ptr;
+
+    static void get_sphere_uv(const point3& p, double& u, double& v) {
+        auto theta = std::acos(-p.y());
+        auto phi = std::atan2(-p.z(), p.x()) + pi;
+        u = phi / (2*pi);
+        v = theta / pi;
+    }
 };
 
 #endif

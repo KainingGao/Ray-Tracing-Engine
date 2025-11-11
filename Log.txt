@@ -24,5 +24,7 @@ Commits
 
 - Added AABB support and BVH acceleration: bounding boxes for primitives/lists, BVH hierarchy, and render now uses a BVH-built world.
 
+- Added texture system (texture base, solid/ checker), UVs on spheres, lambertian textured albedo, checker ground, and time-preserving scatter rays.
+
 
 

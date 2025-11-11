@@ -6,6 +6,7 @@
 #include "camera.h"
 #include "material.h"
 #include "moving_sphere.h"
+#include "texture.h"
 #include "bvh.h"
 #include "rtweekend.h"
 
@@ -17,7 +18,10 @@
 hittable_list random_scene() {
     hittable_list world;
 
-    auto ground_material = std::make_shared<lambertian>(color(0.5, 0.5, 0.5));
+    auto checker = std::make_shared<checker_texture>(0.32,
+                    std::make_shared<solid_color>(color(0.2, 0.3, 0.1)),
+                    std::make_shared<solid_color>(color(0.9, 0.9, 0.9)));
+    auto ground_material = std::make_shared<lambertian>(checker);
     world.add(std::make_shared<sphere>(point3(0,-1000,0), 1000, ground_material));
 
     for (int a = -11; a < 11; a++) {
