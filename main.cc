@@ -56,7 +56,10 @@ hittable_list random_scene() {
     auto material1 = std::make_shared<dielectric>(1.5);
     world.add(std::make_shared<sphere>(point3(0, 1, 0), 1.0, material1));
 
-    auto material2 = std::make_shared<lambertian>(color(0.4, 0.2, 0.1));
+    auto earth_tex = std::make_shared<image_texture>("earth.ppm");
+    std::shared_ptr<material> material2 = earth_tex->loaded()
+        ? std::make_shared<lambertian>(earth_tex)
+        : std::make_shared<lambertian>(color(0.4, 0.2, 0.1));
     world.add(std::make_shared<sphere>(point3(-4, 1, 0), 1.0, material2));
 
     auto material3 = std::make_shared<metal>(color(0.7, 0.6, 0.5), 0.0);

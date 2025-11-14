@@ -26,5 +26,7 @@ Commits
 
 - Added texture system (texture base, solid/ checker), UVs on spheres, lambertian textured albedo, checker ground, and time-preserving scatter rays.
 
+- Added file-loaded image textures (P3 PPM loader), image_texture class, and optional earth-textured sphere fallback to solid color if file missing.
+
 
 
