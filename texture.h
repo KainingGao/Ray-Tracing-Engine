@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "color.h"
+#include "perlin.h"
+#include "rtweekend.h"
 #include "vec3.h"
 
 class texture {
@@ -120,6 +122,21 @@ class image_texture : public texture {
             }
         }
     }
+};
+
+class noise_texture : public texture {
+  public:
+    noise_texture() : scale(1) {}
+    noise_texture(double sc) : scale(sc) {}
+
+    color value(double u, double v, const point3& p) const override {
+        (void)u; (void)v;
+        return color(1,1,1) * 0.5 * (1 + std::sin(scale * p.z() + 10 * noise.turbulence(p)));
+    }
+
+  private:
+    perlin noise;
+    double scale;
 };
 
 #endif

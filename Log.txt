@@ -28,5 +28,7 @@ Commits
 
 - Added file-loaded image textures (P3 PPM loader), image_texture class, and optional earth-textured sphere fallback to solid color if file missing.
 
+- Implemented Perlin noise texture (noise/turbulence sine marble) and applied to fallback earth sphere when image not present.
+
 
 
