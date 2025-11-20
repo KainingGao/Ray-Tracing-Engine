@@ -30,5 +30,9 @@ Commits
 
 - Implemented Perlin noise texture (noise/turbulence sine marble) and applied to fallback earth sphere when image not present.
 
+- Added triangle primitive and OBJ loader (v/vt/f triangles), BVH-wrapped mesh insertion when mesh.obj exists, satisfying ray/triangle + mesh loading with textured support.
+
+- Added emissive material (diffuse_light), emission in ray_color, and a bright light sphere in the scene.
+
 
 

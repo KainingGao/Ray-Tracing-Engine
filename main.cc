@@ -8,6 +8,8 @@
 #include "moving_sphere.h"
 #include "texture.h"
 #include "bvh.h"
+#include "triangle.h"
+#include "obj_loader.h"
 #include "rtweekend.h"
 
 #include <iostream>
@@ -66,6 +68,18 @@ hittable_list random_scene() {
 
     auto material3 = std::make_shared<metal>(color(0.7, 0.6, 0.5), 0.0);
     world.add(std::make_shared<sphere>(point3(4, 1, 0), 1.0, material3));
+
+    // Light source
+    auto light = std::make_shared<diffuse_light>(color(7, 7, 7));
+    world.add(std::make_shared<sphere>(point3(0, 7, 0), 2.0, light));
+
+    // Optional mesh load (OBJ). If file missing, skip quietly.
+    auto mesh_material = std::make_shared<lambertian>(color(0.7, 0.7, 0.7));
+    hittable_list mesh_list;
+    if (load_obj("mesh.obj", mesh_material, mesh_list) && !mesh_list.objects_list().empty()) {
+        auto mesh_bvh = std::make_shared<bvh_node>(mesh_list.objects_list(), 0, mesh_list.objects_list().size(), 0.0, 1.0);
+        world.add(mesh_bvh);
+    }
 
     return world;
 }
