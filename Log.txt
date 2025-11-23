@@ -34,5 +34,7 @@ Commits
 
 - Added emissive material (diffuse_light), emission in ray_color, and a bright light sphere in the scene.
 
+- Added quad primitive with bbox/UVs and an overhead area-light quad in the scene.
+
 
 

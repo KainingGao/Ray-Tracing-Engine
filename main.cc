@@ -10,6 +10,7 @@
 #include "bvh.h"
 #include "triangle.h"
 #include "obj_loader.h"
+#include "quad.h"
 #include "rtweekend.h"
 
 #include <iostream>
@@ -69,9 +70,13 @@ hittable_list random_scene() {
     auto material3 = std::make_shared<metal>(color(0.7, 0.6, 0.5), 0.0);
     world.add(std::make_shared<sphere>(point3(4, 1, 0), 1.0, material3));
 
-    // Light source
+    // Light sources
     auto light = std::make_shared<diffuse_light>(color(7, 7, 7));
     world.add(std::make_shared<sphere>(point3(0, 7, 0), 2.0, light));
+
+    // Overhead area light quad
+    auto area_light = std::make_shared<diffuse_light>(color(8, 8, 8));
+    world.add(std::make_shared<quad>(point3(-2, 5, -2), vec3(4, 0, 0), vec3(0, 0, 4), area_light));
 
     // Optional mesh load (OBJ). If file missing, skip quietly.
     auto mesh_material = std::make_shared<lambertian>(color(0.7, 0.7, 0.7));
