@@ -36,5 +36,11 @@ Commits
 
 - Added quad primitive with bbox/UVs and an overhead area-light quad in the scene.
 
+- Added object instancing transforms (translate, rotate_y) and applied to imported mesh.
+
+- Added wall quad, solid cube (box built from quads), and solid cone primitives; reserved scatter space; increased render to 600px width.
+
+- Added isotropic phase material and constant_medium for volumetric fog; optional global light fog added to the scene.
+
 
 

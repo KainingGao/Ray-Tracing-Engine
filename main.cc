@@ -10,7 +10,11 @@
 #include "bvh.h"
 #include "triangle.h"
 #include "obj_loader.h"
+#include "transform.h"
 #include "quad.h"
+#include "box.h"
+#include "cone.h"
+#include "constant_medium.h"
 #include "rtweekend.h"
 
 #include <iostream>
@@ -27,12 +31,18 @@ hittable_list random_scene() {
     auto ground_material = std::make_shared<lambertian>(checker);
     world.add(std::make_shared<sphere>(point3(0,-1000,0), 1000, ground_material));
 
+    // Reserve space near hero shapes
+    point3 cube_center(3.0, 0.5, 3.8);
+    point3 cone_center(-3.0, 0.75, 3.8);
+
     for (int a = -11; a < 11; a++) {
         for (int b = -11; b < 11; b++) {
             auto choose_mat = random_double();
             point3 center(a + 0.9*random_double(), 0.2, b + 0.9*random_double());
 
-            if ((center - point3(4, 0.2, 0)).length() > 0.9) {
+            if ((center - point3(4, 0.2, 0)).length() > 0.9 &&
+                (center - cube_center).length() > 1.2 &&
+                (center - cone_center).length() > 1.2) {
                 std::shared_ptr<material> sphere_material;
 
                 if (choose_mat < 0.8) {
@@ -78,12 +88,32 @@ hittable_list random_scene() {
     auto area_light = std::make_shared<diffuse_light>(color(8, 8, 8));
     world.add(std::make_shared<quad>(point3(-2, 5, -2), vec3(4, 0, 0), vec3(0, 0, 4), area_light));
 
+    // Wall behind scene
+    auto wall_mat = std::make_shared<lambertian>(color(0.75, 0.75, 0.8));
+    world.add(std::make_shared<quad>(point3(-6, 0, -4), vec3(12, 0, 0), vec3(0, 5, 0), wall_mat));
+
+    // Solid cube composed of quads
+    auto cube_mat = std::make_shared<metal>(color(0.8, 0.85, 0.9), 0.05);
+    auto cube_obj = std::make_shared<box>(point3(2.5, 0.0, 3.3), point3(3.5, 1.0, 4.3), cube_mat);
+    world.add(cube_obj);
+
+    // Solid cone
+    auto cone_mat = std::make_shared<lambertian>(color(0.6, 0.2, 0.2));
+    auto cone_obj = std::make_shared<cone>(point3(-3.0, 1.6, 3.8), point3(-3.0, 0.1, 3.8), 0.8, cone_mat);
+    world.add(cone_obj);
+
+    // Global light fog (optional: low density)
+    auto boundary = std::make_shared<sphere>(point3(0, 0, 0), 60, nullptr);
+    world.add(std::make_shared<constant_medium>(boundary, 0.02, color(1.0, 1.0, 1.0)));
+
     // Optional mesh load (OBJ). If file missing, skip quietly.
     auto mesh_material = std::make_shared<lambertian>(color(0.7, 0.7, 0.7));
     hittable_list mesh_list;
     if (load_obj("mesh.obj", mesh_material, mesh_list) && !mesh_list.objects_list().empty()) {
         auto mesh_bvh = std::make_shared<bvh_node>(mesh_list.objects_list(), 0, mesh_list.objects_list().size(), 0.0, 1.0);
-        world.add(mesh_bvh);
+        auto rotated = std::make_shared<rotate_y>(mesh_bvh, 20);
+        auto shifted = std::make_shared<translate>(rotated, vec3(-1.5, 0.0, -1.5));
+        world.add(shifted);
     }
 
     return world;
@@ -97,15 +127,15 @@ int main() {
     // Camera
     camera cam;
     cam.aspect_ratio = 3.0 / 2.0;
-    cam.image_width = 400;
+    cam.image_width = 600;
     cam.samples_per_pixel = 100;
     cam.max_depth = 50;
-    cam.vfov = 20;
-    cam.lookfrom = point3(13,2,3);
-    cam.lookat = point3(0,0,0);
+    cam.vfov = 28;
+    cam.lookfrom = point3(16, 4, 10);
+    cam.lookat = point3(0, 1, 3.5);
     cam.vup = vec3(0,1,0);
-    cam.focus_dist = 10.0;
-    cam.defocus_angle = 2 * std::atan(0.1 / (2 * cam.focus_dist)) * 180 / pi; // aperture 0.1
+    cam.focus_dist = (cam.lookfrom - cam.lookat).length();
+    cam.defocus_angle = 2 * std::atan(0.05 / (2 * cam.focus_dist)) * 180 / pi; // smaller aperture
     cam.time0 = 0.0;
     cam.time1 = 1.0;
 
