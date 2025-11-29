@@ -14,9 +14,11 @@ class triangle : public hittable {
   public:
     triangle(const point3& a, const point3& b, const point3& c,
              std::shared_ptr<material> m,
-             const std::array<vec3,3>& uvs = {})
-        : v0(a), v1(b), v2(c), mat_ptr(std::move(m)), vt(uvs) {
-        normal = unit_vector(cross(v1 - v0, v2 - v0));
+             const std::array<vec3,3>& uvs = {},
+             const std::array<vec3,3>& normals = {})
+        : v0(a), v1(b), v2(c), mat_ptr(std::move(m)), vt(uvs), vn(normals) {
+        face_normal = unit_vector(cross(v1 - v0, v2 - v0));
+        has_vertex_normals = !(vn[0].length_squared() == 0 && vn[1].length_squared() == 0 && vn[2].length_squared() == 0);
     }
 
     bool hit(const ray& r, double t_min, double t_max, hit_record& rec) const override {
@@ -38,9 +40,14 @@ class triangle : public hittable {
 
         rec.t = t;
         rec.p = r.at(t);
-        rec.set_face_normal(r, normal);
         rec.u = vt[0].x() * (1 - u - v) + vt[1].x() * u + vt[2].x() * v;
         rec.v = vt[0].y() * (1 - u - v) + vt[1].y() * u + vt[2].y() * v;
+
+        vec3 geom_normal = has_vertex_normals
+            ? unit_vector((1 - u - v) * vn[0] + u * vn[1] + v * vn[2])
+            : face_normal;
+
+        rec.set_face_normal(r, geom_normal);
         rec.mat_ptr = mat_ptr;
         return true;
     }
@@ -61,9 +68,11 @@ class triangle : public hittable {
 
   private:
     point3 v0, v1, v2;
-    vec3 normal;
+    vec3 face_normal;
+    bool has_vertex_normals{false};
     std::shared_ptr<material> mat_ptr;
     std::array<vec3,3> vt{vec3(0,0,0), vec3(1,0,0), vec3(0,1,0)};
+    std::array<vec3,3> vn{vec3(0,0,0), vec3(0,0,0), vec3(0,0,0)};
 };
 
 #endif

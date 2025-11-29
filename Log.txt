@@ -42,5 +42,7 @@ Commits
 
 - Added isotropic phase material and constant_medium for volumetric fog; optional global light fog added to the scene.
 
+- Added smooth shading for triangles: optional OBJ normals parsed and barycentrically interpolated; checklist updated for normal interpolation.
+
 
 
