@@ -45,6 +45,10 @@ class camera {
     double focus_dist = 1.0;
     double time0 = 0.0; // shutter open time
     double time1 = 1.0; // shutter close time
+    // Adaptive sampling (optional)
+    bool adaptive_sampling = false;
+    int min_samples = 10;
+    double variance_threshold = 1e-3;
 
     void render(const hittable& world, std::ostream& out) {
         initialize();
@@ -55,11 +59,28 @@ class camera {
             std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
             for (int i = 0; i < image_width; i++) {
                 color pixel_color(0, 0, 0);
+                color sum_sq(0, 0, 0);
+                int used_samples = samples_per_pixel;
+
                 for (int s = 0; s < samples_per_pixel; s++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, world, max_depth);
+                    color c = ray_color(r, world, max_depth);
+                    pixel_color += c;
+                    sum_sq += c * c;
+
+                    if (adaptive_sampling && s + 1 >= min_samples) {
+                        double n = static_cast<double>(s + 1);
+                        color mean = pixel_color / n;
+                        color mean_sq = sum_sq / n;
+                        color var = mean_sq - mean * mean;
+                        double max_var = std::max({var.x(), var.y(), var.z()});
+                        if (max_var < variance_threshold) {
+                            used_samples = s + 1;
+                            break;
+                        }
+                    }
                 }
-                write_color(out, pixel_color, samples_per_pixel);
+                write_color(out, pixel_color, used_samples);
             }
         }
 

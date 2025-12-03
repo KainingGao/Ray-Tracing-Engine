@@ -130,6 +130,9 @@ int main() {
     cam.image_width = 600;
     cam.samples_per_pixel = 100;
     cam.max_depth = 50;
+    cam.adaptive_sampling = true;
+    cam.min_samples = 20;
+    cam.variance_threshold = 5e-4;
     cam.vfov = 28;
     cam.lookfrom = point3(16, 4, 10);
     cam.lookat = point3(0, 1, 3.5);
