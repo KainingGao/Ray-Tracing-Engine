@@ -11,7 +11,7 @@
 #include <iostream>
 #include <limits>
 
-inline color ray_color(const ray& r, const hittable& world, int depth) {
+inline color ray_color(const ray& r, const hittable& world, int depth, bool use_background, const color& background) {
     if (depth <= 0) return color(0, 0, 0);
 
     hit_record rec;
@@ -21,14 +21,17 @@ inline color ray_color(const ray& r, const hittable& world, int depth) {
         color emitted = rec.mat_ptr ? rec.mat_ptr->emitted(rec.u, rec.v, rec.p) : color(0,0,0);
 
         if (rec.mat_ptr && rec.mat_ptr->scatter(r, rec, attenuation, scattered)) {
-            return emitted + attenuation * ray_color(scattered, world, depth - 1);
+            return emitted + attenuation * ray_color(scattered, world, depth - 1, use_background, background);
         }
         return emitted;
     }
 
-    vec3 unit_direction = unit_vector(r.direction());
-    auto t = 0.5*(unit_direction.y() + 1.0);
-    return (1.0-t)*color(1.0, 1.0, 1.0) + t*color(0.5, 0.7, 1.0);
+    if (use_background) {
+        vec3 unit_direction = unit_vector(r.direction());
+        auto t = 0.5*(unit_direction.y() + 1.0);
+        return (1.0-t)*color(1.0, 1.0, 1.0) + t*background;
+    }
+    return color(0,0,0);
 }
 
 class camera {
@@ -49,6 +52,8 @@ class camera {
     bool adaptive_sampling = false;
     int min_samples = 10;
     double variance_threshold = 1e-3;
+    bool use_background = true;
+    color background = color(0.5, 0.7, 1.0);
 
     void render(const hittable& world, std::ostream& out) {
         initialize();
@@ -64,7 +69,7 @@ class camera {
 
                 for (int s = 0; s < samples_per_pixel; s++) {
                     ray r = get_ray(i, j);
-                    color c = ray_color(r, world, max_depth);
+                    color c = ray_color(r, world, max_depth, use_background, background);
                     pixel_color += c;
                     sum_sq += c * c;
 
@@ -73,7 +78,7 @@ class camera {
                         color mean = pixel_color / n;
                         color mean_sq = sum_sq / n;
                         color var = mean_sq - mean * mean;
-                        double max_var = std::max({var.x(), var.y(), var.z()});
+                        double max_var = std::max(var.x(), std::max(var.y(), var.z()));
                         if (max_var < variance_threshold) {
                             used_samples = s + 1;
                             break;

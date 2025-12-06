@@ -46,5 +46,7 @@ Commits
 
 - Added optional adaptive sampling in camera (variance threshold), enabled with min_samples=20 for current render.
 
+- Added background toggle to allow black backgrounds for emissive scenes.
+
 
 
