@@ -4,6 +4,7 @@
 #include "color.h"
 #include "hittable.h"
 #include "ray.h"
+#include "onb.h"
 #include "texture.h"
 #include "vec3.h"
 
@@ -11,6 +12,10 @@ class material {
   public:
     virtual ~material() = default;
     virtual bool scatter(const ray& r_in, const hit_record& rec, color& attenuation, ray& scattered) const = 0;
+    virtual double scattering_pdf(const ray& r_in, const hit_record& rec, const ray& scattered) const {
+        (void)r_in; (void)rec; (void)scattered;
+        return 0.0;
+    }
     virtual color emitted(double u, double v, const point3& p) const {
         (void)u; (void)v; (void)p;
         return color(0,0,0);
@@ -23,14 +28,19 @@ class lambertian : public material {
     lambertian(std::shared_ptr<texture> tex) : albedo(tex) {}
 
     bool scatter(const ray& r_in, const hit_record& rec, color& attenuation, ray& scattered) const override {
-        auto scatter_direction = rec.normal + random_unit_vector();
+        auto scatter_direction = random_cosine_direction();
+        onb uvw;
+        uvw.build_from_w(rec.normal);
+        auto direction = uvw.local(scatter_direction);
 
-        // Catch degenerate scatter direction
-        if (scatter_direction.near_zero()) scatter_direction = rec.normal;
-
-        scattered = ray(rec.p, scatter_direction, r_in.time());
+        scattered = ray(rec.p, unit_vector(direction), r_in.time());
         attenuation = albedo->value(rec.u, rec.v, rec.p);
         return true;
+    }
+
+    double scattering_pdf(const ray& r_in, const hit_record& rec, const ray& scattered) const override {
+        double cosine = dot(rec.normal, unit_vector(scattered.direction()));
+        return cosine < 0 ? 0 : cosine / pi;
     }
 
   private:

@@ -48,5 +48,7 @@ Commits
 
 - Added background toggle to allow black backgrounds for emissive scenes.
 
+- Fixed black objects by simplifying scatter integration (no zero-PDF short-circuit); specular and dielectric objects now shade correctly with background disabled.
+
 
 
