@@ -48,6 +48,8 @@ Commits
 
 - Added background toggle to allow black backgrounds for emissive scenes.
 
+-Implemented cosine-weighted (importance) sampling for diffuse. Lambertian now samples a cosine-weighted direction via ONB; added scattering_pdf for correct weighting. Added onb helper and random_cosine_direction utility. Ray color supports background toggling and uses updated scatter; background path unchanged.
+
 - Fixed black objects by simplifying scatter integration (no zero-PDF short-circuit); specular and dielectric objects now shade correctly with background disabled.
 
 

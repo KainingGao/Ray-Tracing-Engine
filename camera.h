@@ -22,12 +22,12 @@ inline color ray_color(const ray& r, const hittable& world, int depth, bool use_
 
         if (rec.mat_ptr && rec.mat_ptr->scatter(r, rec, attenuation, scattered)) {
             return emitted + attenuation * ray_color(scattered, world, depth - 1, use_background, background);
-        }
+    }
         return emitted;
     }
 
     if (use_background) {
-        vec3 unit_direction = unit_vector(r.direction());
+    vec3 unit_direction = unit_vector(r.direction());
         auto t = 0.5*(unit_direction.y() + 1.0);
         return (1.0-t)*color(1.0, 1.0, 1.0) + t*background;
     }
@@ -68,7 +68,7 @@ class camera {
                 int used_samples = samples_per_pixel;
 
                 for (int s = 0; s < samples_per_pixel; s++) {
-                    ray r = get_ray(i, j);
+                ray r = get_ray(i, j);
                     color c = ray_color(r, world, max_depth, use_background, background);
                     pixel_color += c;
                     sum_sq += c * c;
