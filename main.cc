@@ -104,7 +104,7 @@ hittable_list random_scene() {
 
     // Global light fog (optional: low density)
     auto boundary = std::make_shared<sphere>(point3(0, 0, 0), 60, nullptr);
-    world.add(std::make_shared<constant_medium>(boundary, 0.001, color(1.0, 1.0, 1.0)));
+    world.add(std::make_shared<constant_medium>(boundary, 0.0001, color(1.0, 1.0, 1.0)));
 
     // Optional mesh load (OBJ). If file missing, skip quietly.
     auto mesh_material = std::make_shared<lambertian>(color(0.7, 0.7, 0.7));
@@ -127,13 +127,13 @@ int main() {
     // Camera
     camera cam;
     cam.aspect_ratio = 3.0 / 2.0;
-    cam.image_width = 1000;
-    cam.samples_per_pixel = 500;
+    cam.image_width = 1500;
+    cam.samples_per_pixel = 1000;
     cam.max_depth = 70;
     cam.adaptive_sampling = true;
-    cam.min_samples = 50;
+    cam.min_samples = 80;
     cam.variance_threshold = 1e-4;
-    cam.use_background = true; // better view with emissive lights
+    cam.use_background = false; // better view with emissive lights
     cam.vfov = 28;
     cam.lookfrom = point3(16, 4, 10);
     cam.lookat = point3(0, 1, 3.5);
